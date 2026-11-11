@@ -9,7 +9,7 @@ public class Sensor {
         return obstaculo;
     }
 
-    // Simula que algo se interpone (o deja de interponerse) en la puerta
+    // Simula que algo se interpone o no en la puerta
     public void setObstaculo(boolean obstaculo) {
         this.obstaculo = obstaculo;
     }
