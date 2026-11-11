@@ -1,61 +1,47 @@
-package semana12;
-
 public class Puerta {
-    // Constantes para el estado de la puerta
-    public static final String ABIERTA = "ABIERTA";
-    public static final String CERRADA = "CERRADA";
+    
+    public static final String[] ESTADOS_PUERTA = {"ABIERTA", "CERRADA"};
+    public static final int ABIERTA = 0;
+    public static final int CERRADA = 1;
 
-    private Sensor sensor;          // Composición: la puerta crea su sensor
+    private Sensor sensor;      
     private boolean obstaculo;
-    private String estado;
-    private int tiempoAbiertaSeg;
+    private int estado;          
 
-    public Puerta() {
-        sensor = new Sensor();
-        obstaculo = false;
-        estado = CERRADA;
-        tiempoAbiertaSeg = 0;
+    
+    public Puerta(boolean obstaculo, int estado) {
+        this.sensor = new Sensor();
+        this.sensor.setObstaculo(obstaculo);
+        this.obstaculo = obstaculo;
+        this.estado = estado;
     }
 
     public void abrir() {
-        if (!estado.equals(ABIERTA)) {
-            estado = ABIERTA;
-            tiempoAbiertaSeg = 0;
-        }
-    }
-
-    public void cerrar() {
-        if (estado.equals(CERRADA)) {
-            return;
-        }
-        obstaculo = sensor.detectar();
-        if (obstaculo) {
-            System.out.println("Obstáculo detectado: la puerta no se cierra");
-            mantenerAbierta();
-        } else {
-            estado = CERRADA;
-            tiempoAbiertaSeg = 0;
-        }
+        estado = ABIERTA;
     }
 
     public void mantenerAbierta() {
         estado = ABIERTA;
-        tiempoAbiertaSeg++;
     }
 
     public void setObstaculo(boolean valor) {
         sensor.setObstaculo(valor);
     }
 
-    public boolean isObstaculo() {
-        return obstaculo;
-    }
-
-    public String getEstado() {
+    public int getEstado() {
         return estado;
     }
 
-    public int getTiempoAbiertaSeg() {
-        return tiempoAbiertaSeg;
+    public void cerrar() {
+        if (estado == CERRADA) {
+            return;
+        }
+        obstaculo = sensor.detectar();
+        if (obstaculo) {
+            System.out.println("Obstáculo detectado: la puerta sigue abierta");
+            mantenerAbierta();
+        } else {
+            estado = CERRADA;
+        }
     }
 }

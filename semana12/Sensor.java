@@ -1,5 +1,3 @@
-package semana12;
-
 public class Sensor {
     private boolean obstaculo;
 

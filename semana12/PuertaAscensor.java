@@ -1,85 +1,74 @@
-package semana12;
-
 public class PuertaAscensor extends Puerta {
-    // Arreglo de direcciones y constantes con la posición de cada una
-    public static final String[] DIRECCIONES = {"SUBIENDO", "BAJANDO", "DETENIDO"};
+
+    public static final String[] ESTADOS = {"DETENIDO", "EN_MOVIMIENTO"};
+    public static final int DETENIDO = 0;
+    public static final int EN_MOVIMIENTO = 1;
+
+
+    public static final String[] DIRECCIONES = {"SUBIENDO", "BAJANDO"};
     public static final int SUBIENDO = 0;
     public static final int BAJANDO = 1;
-    public static final int DETENIDO = 2;
-
-    // Constantes de estado del ascensor
-    public static final String ESTADO_DETENIDO = "DETENIDO";
-    public static final String ESTADO_MOVIMIENTO = "EN_MOVIMIENTO"; //arreglo//
 
     private int pisoActual;
-    private String estadoAscensor;
-    private int direccion;                 // posición dentro del arreglo DIRECCIONES
-    private boolean[] solicitudes;         // posición i = true si hay solicitud para el piso i
+    private int estado;            
+    private int direccion;         
+    private boolean[] solicitudes; 
 
-    public PuertaAscensor(int totalPisos, int pisoInicial) {
-        super();
-        pisoActual = pisoInicial;
-        estadoAscensor = ESTADO_DETENIDO;
-        direccion = DETENIDO;
-        solicitudes = new boolean[totalPisos + 1];   // se usa desde el índice 1
+    public PuertaAscensor(int pisoActual, int totalPisos) {
+        super(false, CERRADA);
+
+        this.pisoActual = pisoActual;
+        this.estado = DETENIDO;
+        this.direccion = SUBIENDO;
+        this.solicitudes = new boolean[totalPisos + 1];
     }
 
-    public void mover() {
-        if (!hayPendientes()) {
-            direccion = DETENIDO;
-            estadoAscensor = ESTADO_DETENIDO;
-            return;
-        }
+    
+    public int getPisoActual() {
+        return pisoActual;
+    }
 
-        // La puerta debe estar cerrada para moverse
-        if (!getEstado().equals(CERRADA)) {
-            cerrar();
-            if (!getEstado().equals(CERRADA)) {
-                System.out.println("El ascensor no puede moverse: puerta abierta");
-                return;
-            }
-        }
-
-        // Decidir dirección
-        if (direccion == DETENIDO) {
-            if (hayPendientesArriba()) {
-                direccion = SUBIENDO;
-            } else {
-                direccion = BAJANDO;
-            }
-        } else if (direccion == SUBIENDO && !hayPendientesArriba()) {
-            cambiarDireccion();
-        } else if (direccion == BAJANDO && !hayPendientesAbajo()) {
-            cambiarDireccion();
-        }
-
-        // Moverse un piso
-        estadoAscensor = ESTADO_MOVIMIENTO;
-        if (direccion == SUBIENDO) {
-            pisoActual++;
-        } else {
-            pisoActual--;
-        }
-        System.out.println("Ascensor en piso " + pisoActual + " (" + DIRECCIONES[direccion] + ")");
-
-        // ¿Hay solicitud en este piso?
-        if (solicitudes[pisoActual]) {
-            solicitudes[pisoActual] = false;
-            estadoAscensor = ESTADO_DETENIDO;
-            abrir();
-            System.out.println("Ascensor se detuvo en el piso " + pisoActual + " - puerta abierta");
-            if (!hayPendientes()) {
-                direccion = DETENIDO;
-            }
-        }
+    public int getEstadoAscensor() {
+        return estado;
     }
 
     public void cambiarDireccion() {
         if (direccion == SUBIENDO) {
             direccion = BAJANDO;
-        } else if (direccion == BAJANDO) {
+        } else {
             direccion = SUBIENDO;
         }
+    }
+
+    
+    // ¿Hay alguna solicitud en cualquier piso?
+    public boolean hayPendientes() {
+        for (int i = 1; i < solicitudes.length; i++) {
+            if (solicitudes[i]) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    // ¿Hay alguna solicitud en los pisos de arriba?
+    private boolean hayArriba() {
+        for (int i = pisoActual + 1; i < solicitudes.length; i++) {
+            if (solicitudes[i]) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    // ¿Hay alguna solicitud en los pisos de abajo?
+    private boolean hayAbajo() {
+        for (int i = pisoActual - 1; i >= 1; i--) {
+            if (solicitudes[i]) {
+                return true;
+            }
+        }
+        return false;
     }
 
     public void agregarSolicitud(int piso) {
@@ -92,43 +81,42 @@ public class PuertaAscensor extends Puerta {
         }
     }
 
-    // Métodos auxiliares: recorren el arreglo de solicitudes
-    public boolean hayPendientes() {
-        for (int i = 1; i < solicitudes.length; i++) {
-            if (solicitudes[i]) {
-                return true;
-            }
+    public void mover() {
+        // 1. Si no hay solicitudes, se queda detenido
+        if (!hayPendientes()) {
+            estado = DETENIDO;
+            return;
         }
-        return false;
-    }
 
-    private boolean hayPendientesArriba() {
-        for (int i = pisoActual + 1; i < solicitudes.length; i++) {
-            if (solicitudes[i]) {
-                return true;
-            }
+        // La puerta debe estar cerrada para moverse
+        cerrar();
+        if (getEstado() != CERRADA) {
+            System.out.println("El ascensor no se mueve: puerta abierta");
+            return;
         }
-        return false;
-    }
 
-    private boolean hayPendientesAbajo() {
-        for (int i = pisoActual - 1; i >= 1; i--) {
-            if (solicitudes[i]) {
-                return true;
-            }
+        //  Si ya no hay solicitudes en esta dirección, se cambia
+        if (direccion == SUBIENDO && !hayArriba()) {
+            cambiarDireccion();
+        } else if (direccion == BAJANDO && !hayAbajo()) {
+            cambiarDireccion();
         }
-        return false;
-    }
 
-    public int getPisoActual() {
-        return pisoActual;
-    }
+        // Se mueve un piso
+        estado = EN_MOVIMIENTO;
+        if (direccion == SUBIENDO) {
+            pisoActual++;
+        } else {
+            pisoActual--;
+        }
+        System.out.println("Ascensor en piso " + pisoActual + " (" + DIRECCIONES[direccion] + ")");
 
-    public String getEstadoAscensor() {
-        return estadoAscensor;
-    }
-
-    public String getDireccion() {
-        return DIRECCIONES[direccion];
+        //  Si en este piso había una solicitud, se detiene y abre
+        if (solicitudes[pisoActual]) {
+            solicitudes[pisoActual] = false;
+            estado = DETENIDO;
+            abrir();
+            System.out.println("Ascensor detenido en piso " + pisoActual + " - puerta abierta");
+        }
     }
 }
