@@ -16,7 +16,7 @@ public class Puerta {
         this.estado = estado;
     }
 
-    public void abrir() {
+    public void abrirpuerta() {
         estado = ABIERTA;
     }
 

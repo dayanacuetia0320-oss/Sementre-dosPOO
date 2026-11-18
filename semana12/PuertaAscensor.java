@@ -75,7 +75,7 @@ public class PuertaAscensor extends Puerta {
         if (piso < 1 || piso >= solicitudes.length) {
             System.out.println("Piso " + piso + " no válido");
         } else if (piso == pisoActual) {
-            abrir();
+            abrirpuerta ();
         } else {
             solicitudes[piso] = true;
         }
@@ -115,7 +115,7 @@ public class PuertaAscensor extends Puerta {
         if (solicitudes[pisoActual]) {
             solicitudes[pisoActual] = false;
             estado = DETENIDO;
-            abrir();
+            abrirpuerta();
             System.out.println("Ascensor detenido en piso " + pisoActual + " - puerta abierta");
         }
     }
