@@ -1,6 +1,6 @@
 public class Main {
     public static void main(String[] args) {
-        int totalPisos = 5;
+        int totalPisos = 8;
 
         PuertaPiso[] pisos = new PuertaPiso[totalPisos];
         for (int i = 0; i < totalPisos; i++) {

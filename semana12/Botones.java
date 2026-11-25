@@ -1,21 +1,43 @@
-public abstract class Botones {
+
+public class Botones {
+
     private boolean iluminado;
+    private boolean presionado;
 
-    public abstract void presionar();
+    public Botones() {
+        this.iluminado = false;
+        this.presionado = false;
+    }
 
-    public void iluminar() {
-        iluminado = true;
+    public void presionar(int piso, int direccion) {
+        encender();
+    }
+
+    public void encender() {
+        cambiar(true);
     }
 
     public void apagar() {
-        iluminado = false;
+        cambiar(false);
+    }
+
+    private void cambiar(boolean encendido) {
+        iluminado = encendido;
+        presionado = encendido;
+        if (encendido) {
+            sonido();
+        }
     }
 
     public void sonido() {
-        System.out.println("¡Beep!");
+        System.out.println("   *beep*");
     }
 
     public boolean isIluminado() {
         return iluminado;
+    }
+
+    public boolean isPresionado() {
+        return presionado;
     }
 }
