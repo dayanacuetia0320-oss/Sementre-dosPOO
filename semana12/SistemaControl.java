@@ -84,4 +84,3 @@ public class SistemaControl {
         ascensor.mover();
         apagarBotones(ascensor.getPisoActual());
     }
-}
