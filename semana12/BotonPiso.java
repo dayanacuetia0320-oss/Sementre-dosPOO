@@ -1,34 +1,24 @@
-public class BotonPiso extends Boton {
+public class BotonPiso extends Botones {
     private int numeroPiso;
-    private String estado;
+    private int direccion;
 
-    public BotonPiso(boolean presionado, boolean iluminado, int numeroPiso, String estado){
-        super(presionado, iluminado);
+    public BotonPiso(int numeroPiso, int direccion) {
         this.numeroPiso = numeroPiso;
-        this.estado = estado;
+        this.direccion = direccion;
     }
-    public int getNumeroPiso(){
+
+    public int getNumeroPiso() {
         return numeroPiso;
     }
- 
-    public String getEstado(){
-        return estado;
+
+    public int getDireccion() {
+        return direccion;
     }
-    public void presionarBoton(String direccion){
-        presionado = true;
-        iluminado = true;
-        if(estado.equals(direccion)){
-            estado = "subir";
-        }else {
-            estado = "bajar";
-        }
-    }
- 
-    public String toString(){
-        return "BotonPiso [ presionado: " + presionado + " iluminado: " + iluminado + " Piso: " + numeroPiso + " estado: " + estado + "]";
+
+    @Override
+    public void presionar() {
+        iluminar();
+        sonido();
+        System.out.println("Botón de piso " + numeroPiso + " (" + PuertaPiso.DIRECCIONES[direccion] + ")");
     }
 }
-
-
-
-
